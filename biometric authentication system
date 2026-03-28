@@ -1,0 +1,53 @@
+import hashlib
+import json
+import os
+
+DATABASE = "fingerprint_db.json"
+
+# Load database
+def load_db():
+    if not os.path.exists(DATABASE):
+        return {}
+    with open(DATABASE, "r") as f:
+        return json.load(f)
+
+# Save database
+def save_db(data):
+    with open(DATABASE, "w") as f:
+        json.dump(data, f, indent=4)
+
+# Convert fingerprint to hash
+def hash_fingerprint(fingerprint):
+    return hashlib.sha256(fingerprint.encode()).hexdigest()
+
+# Register user
+def register():
+    db = load_db()
+    username = input("Enter username: ")
+    
+    if username in db:
+        print("User already exists!")
+        return
+    
+    fingerprint = input("Enter fingerprint data (simulate): ")
+    hashed_fp = hash_fingerprint(fingerprint)
+    
+    db[username] = hashed_fp
+    save_db(db)
+    
+    print("User registered successfully!")
+
+# Authenticate user
+def login():
+    db = load_db()
+    username = input("Enter username: ")
+    
+    if username not in db:
+        print("User not found!")
+        return
+    
+    fingerprint = input("Enter fingerprint: ")
+    hashed_fp = hash_fingerprint(fingerprint)
+    
+    if db[username] == hashed_fp:
+        print("✅
